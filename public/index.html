@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JobPilot AI</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .hero h1 {
+      font-size: 42px;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      font-size: 18px;
+    }
+
+    .card {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+
+    .upload-box {
+      border: 2px dashed #2563eb;
+      border-radius: 15px;
+      padding: 35px;
+      text-align: center;
+      background: #f8fafc;
+      margin-bottom: 20px;
+    }
+
+    input[type="file"] {
+      margin: 15px 0;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 14px 25px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+    .result h2{
+    margin:0 0 15px;
+    color:#2563eb;
+}
+
+.result h3{
+    margin-top:18px;
+    margin-bottom:8px;
+}
+
+.result p{
+    margin:8px 0;
+    line-height:1.6;
+}
+
+.result ul{
+    margin:8px 0 18px 20px;
+    padding:0;
+}
+
+.result li{
+    margin:6px 0;
+    line-height:1.6;
+}
+
+    
+    
+
+    .loading {
+      color: #2563eb;
+      font-weight: bold;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 25px;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 15px;
+      }
+
+      .hero h1 {
+        font-size: 32px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>🚀 JobPilot AI</h1>
+      <p>Upload your resume and get AI-powered ATS feedback instantly.</p>
+    </div>
+
+    <div class="card">
+      <div class="upload-box">
+        <h2>📄 Resume Analyzer</h2>
+        <p>Upload your PDF resume to get ATS score, missing skills, and improvement suggestions.</p>
+
+        <input type="file" id="resumeFile" accept="application/pdf" />
+        <br />
+
+        <div style="display:flex;justify-content:center;gap:15px;margin-top:20px;flex-wrap:wrap;">
+
+  <button onclick="analyzeResume()">
+    Analyze Resume
+  </button>
+
+  <button
+    id="downloadBtn"
+    onclick="downloadPDF()"
+    style="display:none;background:#16a34a;">
+    📄 Download PDF
+  </button>
+
+</div>
+      </div>
+
+      <h2>Result</h2>
+      <div id="result" class="result">No analysis yet.</div>
+    </div>
+
+    <div class="footer">
+      JobPilot AI © 2026 | AI Career Assistant
+    </div>
+  </div>
+
+  <script>
+    async function analyzeResume() {
+    const fileInput = document.getElementById("resumeFile");
+    const resultDiv = document.getElementById("result");
+
+    if (!fileInput.files.length) {
+        alert("Please select a resume.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("resume", fileInput.files[0]);
+
+    resultDiv.innerHTML = "<h3>Analyzing Resume...</h3>";
+
+    const response = await fetch("/resume/analyze", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await response.json();
+
+    const result = typeof data.analysis === "string"
+        ? JSON.parse(data.analysis)
+        : data.analysis;
+
+    resultDiv.innerHTML = `
+        <div style="background:white;padding:25px;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,.1);">
+
+            <h2 style="color:#2563eb;">ATS Score: ${result.atsScore}/100</h2>
+
+            <h3>Summary</h3>
+            <p>${result.summary}</p>
+
+            <h3>Strengths</h3>
+            <ul>
+                ${result.strengths.map(item => `<li>${item}</li>`).join("")}
+            </ul>
+
+            <h3>Weaknesses</h3>
+            <ul>
+                ${result.weaknesses.map(item => `<li>${item}</li>`).join("")}
+            </ul>
+
+            <h3>Missing Skills</h3>
+            <ul>
+                ${result.missingSkills.map(item => `<li>${item}</li>`).join("")}
+            </ul>
+
+            <h3>Suggestions</h3>
+            <ul>
+                ${result.suggestions.map(item => `<li>${item}</li>`).join("")}
+            </ul>
+
+        </div>
+    `;
+    document.getElementById("downloadBtn").style.display = "inline-block";
+}
+function downloadPDF() {
+    const report = document.getElementById("result");
+
+    const printWindow = window.open("", "_blank");
+
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>JobPilot AI ATS Report</title>
+            <style>
+                body{
+                    font-family:Arial,sans-serif;
+                    padding:30px;
+                    color:#111827;
+                }
+                h1{
+                    color:#2563eb;
+                }
+            </style>
+        </head>
+        <body>
+            <h1>🚀 JobPilot AI</h1>
+            <h3>Your AI Career Assistant</h3>
+            <hr>
+            ${report.innerHTML}
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+    printWindow.print();
+}
+  </script>
+</body>
+</html>
