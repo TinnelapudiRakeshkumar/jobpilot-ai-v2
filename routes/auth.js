@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
+const { protect } = require("../middleware/authMiddleware");
 
 // Signup
 router.post("/signup", async (req, res) => {
@@ -85,4 +86,11 @@ router.post("/login", async (req, res) => {
   }
 });
 
+
+router.get("/profile", protect, async (req, res) => {
+  res.json({
+    success: true,
+    user: req.user,
+  });
+});
 module.exports = router;

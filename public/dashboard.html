@@ -234,11 +234,30 @@
   </div>
 
   <script>
-    function logout() {
-      localStorage.removeItem("userName");
-      window.location.href = "login.html";
-    }
-  </script>
+  const token = localStorage.getItem("token");
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  if (!token || !user) {
+    window.location.href = "login.html";
+  } else {
+    document.getElementById("welcome").textContent =
+      `Welcome back, ${user.name} 👋`;
+
+    document.querySelector(".panel:nth-child(2)").innerHTML = `
+      <h3>Profile Summary</h3>
+      <p><strong>Name:</strong> ${user.name}</p>
+      <p><strong>Email:</strong> ${user.email}</p>
+      <p><strong>Plan:</strong> Free</p>
+      <p><strong>Status:</strong> Active</p>
+    `;
+  }
+
+  function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "login.html";
+  }
+</script>
 
 </body>
 </html>
