@@ -6,7 +6,7 @@ const authRoutes = require("./routes/auth");
 const { chatWithAI } = require("./services/openaiService");
 const { analyzeResume } = require("./controllers/resumeController");
 const upload = require("./middleware/uploadMiddleware");
-
+const { protect } = require("./middleware/authMiddleware");
 const app = express();
 connectDB();
 
@@ -45,6 +45,7 @@ app.post("/chat", async (req, res) => {
 
 app.post(
   "/resume/analyze",
+  protect,
   upload.single("resume"),
   analyzeResume
 );

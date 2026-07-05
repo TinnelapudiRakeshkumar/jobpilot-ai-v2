@@ -75,37 +75,30 @@
     button:hover {
       background: #1d4ed8;
     }
-    .result h2{
-    margin:0 0 15px;
-    color:#2563eb;
-}
 
-.result h3{
-    margin-top:18px;
-    margin-bottom:8px;
-}
-
-.result p{
-    margin:8px 0;
-    line-height:1.6;
-}
-
-.result ul{
-    margin:8px 0 18px 20px;
-    padding:0;
-}
-
-.result li{
-    margin:6px 0;
-    line-height:1.6;
-}
-
-    
-    
-
-    .loading {
+    .result h2 {
+      margin: 0 0 15px;
       color: #2563eb;
-      font-weight: bold;
+    }
+
+    .result h3 {
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+
+    .result p {
+      margin: 8px 0;
+      line-height: 1.6;
+    }
+
+    .result ul {
+      margin: 8px 0 18px 20px;
+      padding: 0;
+    }
+
+    .result li {
+      margin: 6px 0;
+      line-height: 1.6;
     }
 
     .footer {
@@ -147,19 +140,15 @@
         <br />
 
         <div style="display:flex;justify-content:center;gap:15px;margin-top:20px;flex-wrap:wrap;">
+          <button onclick="analyzeResume()">Analyze Resume</button>
 
-  <button onclick="analyzeResume()">
-    Analyze Resume
-  </button>
-
-  <button
-    id="downloadBtn"
-    onclick="downloadPDF()"
-    style="display:none;background:#16a34a;">
-    📄 Download PDF
-  </button>
-
-</div>
+          <button
+            id="downloadBtn"
+            onclick="downloadPDF()"
+            style="display:none;background:#16a34a;">
+            📄 Download PDF
+          </button>
+        </div>
       </div>
 
       <h2>Result</h2>
@@ -172,95 +161,113 @@
   </div>
 
   <script>
-    async function analyzeResume() {
-    const fileInput = document.getElementById("resumeFile");
-    const resultDiv = document.getElementById("result");
+    const token = localStorage.getItem("token");
 
-    if (!fileInput.files.length) {
-        alert("Please select a resume.");
-        return;
+    if (!token) {
+      alert("Please login first.");
+      window.location.href = "login.html";
     }
 
-    const formData = new FormData();
-    formData.append("resume", fileInput.files[0]);
+    async function analyzeResume() {
+      const fileInput = document.getElementById("resumeFile");
+      const resultDiv = document.getElementById("result");
 
-    resultDiv.innerHTML = "<h3>Analyzing Resume...</h3>";
+      if (!fileInput.files.length) {
+        alert("Please select a resume.");
+        return;
+      }
 
-    const response = await fetch("/resume/analyze", {
-        method: "POST",
-        body: formData
-    });
+      const formData = new FormData();
+      formData.append("resume", fileInput.files[0]);
 
-    const data = await response.json();
+      resultDiv.innerHTML = "<h3>Analyzing Resume...</h3>";
 
-    const result = typeof data.analysis === "string"
-        ? JSON.parse(data.analysis)
-        : data.analysis;
+      try {
+        const response = await fetch("/resume/analyze", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + token
+          },
+          body: formData
+        });
 
-    resultDiv.innerHTML = `
-        <div style="background:white;padding:25px;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,.1);">
+        const data = await response.json();
 
-            <h2 style="color:#2563eb;">ATS Score: ${result.atsScore}/100</h2>
+        if (!data.success) {
+          resultDiv.innerHTML = `<p style="color:red;">${data.message || data.error || "Analysis failed."}</p>`;
+          return;
+        }
+
+        const result = typeof data.analysis === "string"
+          ? JSON.parse(data.analysis)
+          : data.analysis;
+
+        resultDiv.innerHTML = `
+          <div style="background:white;padding:25px;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,.1);">
+            <h2>ATS Score: ${result.atsScore}/100</h2>
 
             <h3>Summary</h3>
-            <p>${result.summary}</p>
+            <p>${result.summary || "No summary available."}</p>
 
             <h3>Strengths</h3>
-            <ul>
-                ${result.strengths.map(item => `<li>${item}</li>`).join("")}
-            </ul>
+            <ul>${(result.strengths || []).map(item => `<li>${item}</li>`).join("")}</ul>
 
             <h3>Weaknesses</h3>
-            <ul>
-                ${result.weaknesses.map(item => `<li>${item}</li>`).join("")}
-            </ul>
+            <ul>${(result.weaknesses || []).map(item => `<li>${item}</li>`).join("")}</ul>
 
             <h3>Missing Skills</h3>
-            <ul>
-                ${result.missingSkills.map(item => `<li>${item}</li>`).join("")}
-            </ul>
+            <ul>${(result.missingSkills || []).map(item => `<li>${item}</li>`).join("")}</ul>
 
             <h3>Suggestions</h3>
-            <ul>
-                ${result.suggestions.map(item => `<li>${item}</li>`).join("")}
-            </ul>
+            <ul>${(result.suggestions || []).map(item => `<li>${item}</li>`).join("")}</ul>
+          </div>
+        `;
 
-        </div>
-    `;
-    document.getElementById("downloadBtn").style.display = "inline-block";
-}
-function downloadPDF() {
-    const report = document.getElementById("result");
+        document.getElementById("downloadBtn").style.display = "inline-block";
 
-    const printWindow = window.open("", "_blank");
+      } catch (error) {
+        console.error(error);
+        resultDiv.innerHTML = `<p style="color:red;">Server Error. Please check terminal.</p>`;
+      }
+    }
 
-    printWindow.document.write(`
+    function downloadPDF() {
+      const report = document.getElementById("result");
+      const printWindow = window.open("", "_blank");
+
+      printWindow.document.write(`
         <html>
         <head>
-            <title>JobPilot AI ATS Report</title>
-            <style>
-                body{
-                    font-family:Arial,sans-serif;
-                    padding:30px;
-                    color:#111827;
-                }
-                h1{
-                    color:#2563eb;
-                }
-            </style>
+          <title>JobPilot AI ATS Report</title>
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              padding: 30px;
+              color: #111827;
+            }
+
+            h1, h2 {
+              color: #2563eb;
+            }
+
+            li {
+              margin-bottom: 8px;
+            }
+          </style>
         </head>
+
         <body>
-            <h1>🚀 JobPilot AI</h1>
-            <h3>Your AI Career Assistant</h3>
-            <hr>
-            ${report.innerHTML}
+          <h1>🚀 JobPilot AI</h1>
+          <h3>Your AI Career Assistant</h3>
+          <hr>
+          ${report.innerHTML}
         </body>
         </html>
-    `);
+      `);
 
-    printWindow.document.close();
-    printWindow.print();
-}
+      printWindow.document.close();
+      printWindow.print();
+    }
   </script>
 </body>
 </html>
