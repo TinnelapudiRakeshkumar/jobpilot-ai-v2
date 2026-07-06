@@ -5,158 +5,103 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Resume Tailor | JobPilot AI</title>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-
-    body {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #111827;
-      min-height: 100vh;
-      padding: 30px;
-    }
-
+    body { background: linear-gradient(135deg, #0f172a, #1e293b); color: #111827; min-height: 100vh; padding: 30px; }
     .container { max-width: 1100px; margin: auto; }
-
     .nav { margin-bottom: 20px; }
-
-    .nav a {
-      color: white;
-      text-decoration: none;
-      font-weight: bold;
-      margin-right: 20px;
-    }
-
-    .hero {
-      text-align: center;
-      color: white;
-      margin-bottom: 30px;
-    }
-
+    .nav a { color: white; text-decoration: none; font-weight: bold; margin-right: 20px; }
+    .hero { text-align: center; color: white; margin-bottom: 30px; }
     .hero h1 { font-size: 42px; margin-bottom: 10px; }
-
     .hero p { color: #cbd5e1; font-size: 18px; }
-
-    .card {
-      background: white;
-      border-radius: 18px;
-      padding: 30px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
-      margin-bottom: 25px;
-    }
-
-    label {
-      display: block;
-      font-weight: bold;
-      margin-bottom: 8px;
-      color: #334155;
-    }
-
+    .card { background: white; border-radius: 18px; padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); margin-bottom: 25px; }
+    label { display: block; font-weight: bold; margin-bottom: 8px; color: #334155; }
     input[type="file"] { margin-bottom: 20px; }
-
-    textarea {
-      width: 100%;
-      min-height: 220px;
-      padding: 15px;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      font-size: 15px;
-      resize: vertical;
-      margin-bottom: 20px;
-    }
-
+    textarea { width: 100%; min-height: 220px; padding: 15px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 15px; resize: vertical; margin-bottom: 20px; }
     textarea:focus { outline: none; border-color: #2563eb; }
-
-    button {
-      background: #2563eb;
-      color: white;
-      border: none;
-      padding: 14px 22px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: bold;
-      font-size: 15px;
-      margin-right: 10px;
-      margin-top: 10px;
-    }
-
+    button { background: #2563eb; color: white; border: none; padding: 14px 22px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 15px; margin-right: 10px; margin-top: 10px; }
     button:hover { background: #1d4ed8; }
-
     .green { background: #16a34a; }
     .green:hover { background: #15803d; }
-
     .gray { background: #64748b; }
     .gray:hover { background: #475569; }
-
     .result-section { display: none; }
-
-    .score-box {
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-      color: white;
-      padding: 25px;
-      border-radius: 16px;
-      margin-bottom: 20px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 20px;
-    }
-
-    .mini-card {
-      background: #f8fafc;
-      padding: 20px;
-      border-radius: 14px;
-      border: 1px solid #e5e7eb;
-      margin-bottom: 15px;
-    }
-
-    .mini-card h3 {
-      color: #2563eb;
-      margin-bottom: 12px;
-    }
-
-    .item {
-      padding: 10px;
-      border-bottom: 1px solid #e5e7eb;
-    }
-
+    .score-box { background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; padding: 25px; border-radius: 16px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .mini-card { background: #f8fafc; padding: 20px; border-radius: 14px; border: 1px solid #e5e7eb; margin-bottom: 15px; }
+    .mini-card h3 { color: #2563eb; margin-bottom: 12px; }
+    .item { padding: 10px; border-bottom: 1px solid #e5e7eb; }
     .item:last-child { border-bottom: none; }
+    .item label { display: flex; gap: 10px; align-items: flex-start; font-weight: normal; cursor: pointer; }
+    .importance { font-size: 13px; color: #64748b; margin-left: 28px; }
+    .score-summary { display: none; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 14px; padding: 20px; margin-top: 20px; margin-bottom: 20px; }
+    .resume-preview { display: none; background: white; margin-top: 20px; padding: 36px; border-radius: 14px; border: 1px solid #e5e7eb; line-height: 1.35; max-width: 8.5in; margin-left: auto; margin-right: auto; }
+    .resume-header { text-align: center; margin-bottom: 16px; }
+    .resume-header h1 { font-size: 30px; color: #111827; margin-bottom: 5px; }
+    .resume-header h3 { color: #2563eb; margin-bottom: 6px; font-size: 18px; }
+    .resume-section { margin-top: 16px; page-break-inside: avoid; break-inside: avoid; }
+    .resume-section h2 { color: #111827; font-size: 14px; text-transform: uppercase; border-bottom: 2px solid #2563eb; padding-bottom: 4px; margin-bottom: 8px; letter-spacing: 0.5px; }
+    .resume-section p { font-size: 13px; margin-bottom: 6px; }
+    .resume-section ul { padding-left: 20px; }
+    .resume-section li { font-size: 13px; margin-bottom: 5px; }
+    .role-title { font-weight: bold; margin-top: 8px; }
+    .small-muted { color: #475569; font-size: 12px; }
+    .pdf-mode { display: block !important; width: 8.5in !important; max-width: 8.5in !important; padding: 0.35in !important; margin: 0 !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; line-height: 1.28 !important; }
+    .pdf-mode .resume-header { margin-bottom: 12px !important; }
+    .pdf-mode .resume-header h1 { font-size: 24px !important; margin-bottom: 4px !important; }
+    .pdf-mode .resume-header h3 { font-size: 15px !important; margin-bottom: 5px !important; }
+    .pdf-mode .resume-section { margin-top: 12px !important; }
+    .pdf-mode .resume-section h2 { font-size: 12px !important; margin-bottom: 6px !important; padding-bottom: 3px !important; }
+    .pdf-mode .resume-section p, .pdf-mode .resume-section li { font-size: 11px !important; margin-bottom: 4px !important; }
+    .pdf-mode .small-muted { font-size: 10px !important; }
+    .loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.9);
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+  text-align: center;
+  padding: 20px;
+}
 
-    .item label {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      font-weight: normal;
-      cursor: pointer;
-    }
+.loader {
+  width: 70px;
+  height: 70px;
+  border: 8px solid rgba(255,255,255,0.25);
+  border-top: 8px solid #2563eb;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
 
-    .importance {
-      font-size: 13px;
-      color: #64748b;
-      margin-left: 28px;
-    }
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
 
-    .output {
-      background: #f8fafc;
-      padding: 20px;
-      border-radius: 14px;
-      white-space: pre-wrap;
-      line-height: 1.6;
-      border: 1px solid #e5e7eb;
-      margin-top: 20px;
-    }
+.loading-overlay h2 {
+  color: white;
+  margin-top: 25px;
+  font-size: 28px;
+}
 
-    @media (max-width: 600px) {
-      body { padding: 15px; }
-      .hero h1 { font-size: 30px; }
-    }
+.loading-overlay p {
+  color: #cbd5e1;
+  margin-top: 10px;
+  font-size: 17px;
+}
+    @media (max-width: 600px) { body { padding: 15px; } .hero h1 { font-size: 30px; } .resume-preview { padding: 25px; } }
   </style>
 </head>
-
 <body>
   <div class="container">
-
     <div class="nav">
       <a href="dashboard.html">← Dashboard</a>
       <a href="index.html">Resume Analyzer</a>
@@ -164,268 +109,265 @@
 
     <div class="hero">
       <h1>✨ AI Resume Tailor</h1>
-      <p>Upload your resume, paste a job description, choose missing skills, and generate a tailored resume.</p>
+      <p>Upload your resume, paste a job description, choose missing skills, and generate a professional ATS resume.</p>
     </div>
 
-    <div class="card">
-      <h2>Step 1: Upload Resume</h2>
-      <br>
-
+    <div class="card" id="inputCard">
+      <h2>Step 1: Upload Resume</h2><br>
       <label>Resume PDF</label>
       <input type="file" id="resumeFile" accept="application/pdf" />
-
       <label>Step 2: Paste Job Description</label>
       <textarea id="jobDescription" placeholder="Paste the full job description here..."></textarea>
-
-      <button onclick="analyzeTailor()">Analyze Resume vs Job Description</button>
+      <button id="analyzeBtn" onclick="analyzeTailor()">
+          Analyze Resume vs Job Description
+      </button>
     </div>
 
     <div id="resultSection" class="card result-section">
-
       <div class="score-box">
         <h2 id="atsScore">ATS Match: --%</h2>
         <p>Review the missing skills and keywords below. Select only what you genuinely want to add.</p>
       </div>
-
       <div class="grid">
-        <div class="mini-card">
-          <h3>✅ Existing Skills</h3>
-          <div id="existingSkills">No data yet.</div>
-        </div>
-
-        <div class="mini-card">
-          <h3>❌ Missing Skills</h3>
-          <div id="missingSkills">No data yet.</div>
-        </div>
-
-        <div class="mini-card">
-          <h3>🔑 Missing Keywords</h3>
-          <div id="missingKeywords">No data yet.</div>
-        </div>
+        <div class="mini-card"><h3>✅ Existing Skills</h3><div id="existingSkills">No data yet.</div></div>
+        <div class="mini-card"><h3>❌ Missing Skills</h3><div id="missingSkills">No data yet.</div></div>
+        <div class="mini-card"><h3>🔑 Missing Keywords</h3><div id="missingKeywords">No data yet.</div></div>
       </div>
-
       <button class="gray" onclick="selectAllItems()">Select All</button>
       <button class="gray" onclick="clearAllItems()">Clear All</button>
-      <button class="green" onclick="generateTailoredResume()">Generate Tailored Resume</button>
-
-      <div id="tailorActions" style="display:none;margin-top:20px;">
-        <button class="green" onclick="downloadTailoredPDF()">📄 Download PDF</button>
-        <button class="gray" onclick="copyTailoredText()">📋 Copy Text</button>
-      </div>
-
-      <div id="tailoredOutput" class="output" style="display:none;"></div>
-
+      <button
+          id="generateBtn"
+          class="green"
+          onclick="generateTailoredResume()">
+          Generate Professional Resume
+      </button>
     </div>
 
+    <div id="scoreSummary" class="score-summary">
+      <h3>ATS Improvement</h3>
+      <p><strong>Before:</strong> <span id="atsBefore">--</span>%</p>
+      <p><strong>After:</strong> <span id="atsAfter">--</span>%</p>
+      <p><strong>Skills Added:</strong> <span id="skillsAdded">None</span></p>
+      <p><strong>Keywords Added:</strong> <span id="keywordsAdded">None</span></p>
+    </div>
+
+    <div id="resumeActions" style="display:none;margin-bottom:20px;">
+      <button class="green" onclick="downloadResumeOnlyPDF()">📄 Download Resume Only</button>
+      <button class="gray" onclick="downloadATSReportPDF()">📊 Download ATS Report</button>
+      <button class="gray" onclick="copyResumeText()">📋 Copy Resume</button>
+    </div>
+
+    <div id="resumePreview" class="resume-preview">
+      <div class="resume-header">
+        <h1 id="rpName"></h1>
+        <h3 id="rpTitle"></h3>
+        <p id="rpContact" class="small-muted"></p>
+      </div>
+      <div class="resume-section" id="summarySection"><h2>Professional Summary</h2><p id="rpSummary"></p></div>
+      <div class="resume-section" id="skillsSection"><h2>Technical Skills</h2><div id="rpSkills"></div></div>
+      <div class="resume-section" id="experienceSection"><h2>Professional Experience</h2><div id="rpExperience"></div></div>
+      <div class="resume-section" id="projectsSection"><h2>Projects</h2><div id="rpProjects"></div></div>
+      <div class="resume-section" id="educationSection"><h2>Education</h2><div id="rpEducation"></div></div>
+      <div class="resume-section" id="certificationsSection"><h2>Certifications</h2><div id="rpCertifications"></div></div>
+    </div>
   </div>
+  <div id="loadingOverlay" class="loading-overlay">
+  <div class="loader"></div>
+  <h2 id="loadingTitle">Analyzing Resume...</h2>
+  <p id="loadingMessage">Please wait while AI processes your resume.</p>
+</div>
 
   <script>
     const token = localStorage.getItem("token");
-
-    if (!token) {
-      alert("Please login first.");
-      window.location.href = "login.html";
-    }
+    if (!token) { alert("Please login first."); window.location.href = "login.html"; }
 
     let latestAnalysis = null;
+    let latestResume = null;
+    function showLoading(title, message) {
+  document.getElementById("loadingTitle").innerText = title;
+  document.getElementById("loadingMessage").innerText = message;
+  document.getElementById("loadingOverlay").style.display = "flex";
+}
+
+function hideLoading() {
+  document.getElementById("loadingOverlay").style.display = "none";
+}
+function setButtonLoading(button, text) {
+    button.disabled = true;
+    button.dataset.originalText = button.innerHTML;
+    button.innerHTML = text;
+    button.style.opacity = "0.7";
+    button.style.cursor = "not-allowed";
+}
+
+function resetButton(button) {
+    button.disabled = false;
+    button.innerHTML = button.dataset.originalText;
+    button.style.opacity = "1";
+    button.style.cursor = "pointer";
+}
 
     async function analyzeTailor() {
       const fileInput = document.getElementById("resumeFile");
       const jobDescription = document.getElementById("jobDescription").value.trim();
+      if (!fileInput.files.length) { alert("Please upload your resume PDF."); return; }
+      if (!jobDescription) { alert("Please paste the job description."); return; }
 
-      if (!fileInput.files.length) {
-        alert("Please upload your resume PDF.");
-        return;
-      }
-
-      if (!jobDescription) {
-        alert("Please paste the job description.");
-        return;
-      }
-
-      const formData = new FormData();
-      formData.append("resume", fileInput.files[0]);
-      formData.append("jobDescription", jobDescription);
+      const analyzeBtn = document.getElementById("analyzeBtn");
+      setButtonLoading(analyzeBtn, "⏳ Analyzing...");
 
       document.getElementById("resultSection").style.display = "block";
-      document.getElementById("tailorActions").style.display = "none";
-      document.getElementById("tailoredOutput").style.display = "none";
-
+      document.getElementById("resumePreview").style.display = "none";
+      document.getElementById("resumeActions").style.display = "none";
+      document.getElementById("scoreSummary").style.display = "none";
       document.getElementById("atsScore").textContent = "Analyzing...";
       document.getElementById("existingSkills").innerHTML = "Please wait...";
       document.getElementById("missingSkills").innerHTML = "Please wait...";
       document.getElementById("missingKeywords").innerHTML = "Please wait...";
+      showLoading(
+          "Analyzing Resume...",
+          "AI is comparing your resume with the job description."
+      );
 
       try {
-        const response = await fetch("/resume/tailor/analyze", {
-          method: "POST",
-          headers: {
-            Authorization: "Bearer " + token
-          },
-          body: formData
-        });
-
+        const response = await fetch("/resume/tailor/analyze", { method: "POST", headers: { Authorization: "Bearer " + token }, body: formData });
         const data = await response.json();
-
         if (!data.success) {
-          alert(data.message || data.error || "Analysis failed.");
-          return;
+            hideLoading();
+            resetButton(analyzeBtn);
+            alert(data.message || data.error || "Analysis failed.");
+            return;
         }
-
         latestAnalysis = data.analysis;
         renderAnalysis(latestAnalysis);
-
+        hideLoading();
+        resetButton(analyzeBtn);
       } catch (error) {
-        console.error(error);
-        alert("Server error. Check backend terminal.");
-      }
+          hideLoading();
+          resetButton(analyzeBtn);
+          console.error(error);
+          alert("Server error. Check backend terminal.");
+     }
     }
 
     function renderAnalysis(analysis) {
-      document.getElementById("atsScore").textContent =
-        `ATS Match: ${analysis.atsMatchScore || 0}%`;
-
-      document.getElementById("existingSkills").innerHTML =
-        (analysis.existingSkills || []).map(skill => `
-          <div class="item">✅ ${skill}</div>
-        `).join("") || "No existing skills found.";
-
-      document.getElementById("missingSkills").innerHTML =
-        (analysis.missingSkills || []).map(item => `
-          <div class="item">
-            <label>
-              <input type="checkbox" class="skill-check" value="${item.skill}">
-              <span>
-                <strong>${item.skill}</strong>
-                <div class="importance">
-                  Importance: ${item.importance || "Medium"} |
-                  Add to: ${(item.addTo || []).join(", ")}
-                </div>
-              </span>
-            </label>
-          </div>
-        `).join("") || "No missing skills found.";
-
-      document.getElementById("missingKeywords").innerHTML =
-        (analysis.missingKeywords || []).map(keyword => `
-          <div class="item">
-            <label>
-              <input type="checkbox" class="keyword-check" value="${keyword}">
-              <span>${keyword}</span>
-            </label>
-          </div>
-        `).join("") || "No missing keywords found.";
+      document.getElementById("atsScore").textContent = `ATS Match: ${analysis.atsMatchScore || 0}%`;
+      document.getElementById("existingSkills").innerHTML = (analysis.existingSkills || []).map(skill => `<div class="item">✅ ${escapeHTML(skill)}</div>`).join("") || "No existing skills found.";
+      document.getElementById("missingSkills").innerHTML = (analysis.missingSkills || []).map(item => `<div class="item"><label><input type="checkbox" class="skill-check" value="${escapeHTML(item.skill)}"><span><strong>${escapeHTML(item.skill)}</strong><div class="importance">Importance: ${escapeHTML(item.importance || "Medium")} | Add to: ${escapeHTML((item.addTo || []).join(", "))}</div></span></label></div>`).join("") || "No missing skills found.";
+      document.getElementById("missingKeywords").innerHTML = (analysis.missingKeywords || []).map(keyword => `<div class="item"><label><input type="checkbox" class="keyword-check" value="${escapeHTML(keyword)}"><span>${escapeHTML(keyword)}</span></label></div>`).join("") || "No missing keywords found.";
     }
 
-    function selectAllItems() {
-      document.querySelectorAll("input[type='checkbox']").forEach(box => {
-        box.checked = true;
-      });
-    }
-
-    function clearAllItems() {
-      document.querySelectorAll("input[type='checkbox']").forEach(box => {
-        box.checked = false;
-      });
-    }
+    function selectAllItems() { document.querySelectorAll("input[type='checkbox']").forEach(box => { box.checked = true; }); }
+    function clearAllItems() { document.querySelectorAll("input[type='checkbox']").forEach(box => { box.checked = false; }); }
 
     async function generateTailoredResume() {
-      if (!latestAnalysis) {
-        alert("Please analyze first.");
-        return;
-      }
-
-      const selectedSkills = Array.from(document.querySelectorAll(".skill-check:checked"))
-        .map(box => box.value);
-
-      const selectedKeywords = Array.from(document.querySelectorAll(".keyword-check:checked"))
-        .map(box => box.value);
-
-      const output = document.getElementById("tailoredOutput");
-
-      output.style.display = "block";
-      output.textContent = "Generating tailored resume...";
+      if (!latestAnalysis) { alert("Please analyze first."); return; }
+      const selectedSkills = Array.from(document.querySelectorAll(".skill-check:checked")).map(box => box.value);
+      const selectedKeywords = Array.from(document.querySelectorAll(".keyword-check:checked")).map(box => box.value);
+      const generateBtn = document.getElementById("generateBtn");
+      setButtonLoading(generateBtn, "🤖 Generating...");
+      showLoading(
+        "Generating Resume...",
+        "AI is creating your ATS optimized resume."
+      );
 
       try {
-        const response = await fetch("/resume/tailor/generate", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + token
-          },
-          body: JSON.stringify({
-            analysis: latestAnalysis,
-            selectedSkills,
-            selectedKeywords
-          })
-        });
-
+        const response = await fetch("/resume/tailor/generate", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ analysis: latestAnalysis, selectedSkills, selectedKeywords }) });
         const data = await response.json();
-
         if (!data.success) {
-          output.textContent =
-            data.message || data.error || "Failed to generate tailored resume.";
+          hideLoading();
+          resetButton(generateBtn);
+          alert(data.message || data.error || "Failed to generate tailored resume.");
           return;
         }
-
-        output.textContent = data.tailoredResume;
-        document.getElementById("tailorActions").style.display = "block";
-
+        latestResume = data.tailoredResume;
+        renderResumePreview(latestResume);
+        hideLoading();
       } catch (error) {
+        hideLoading();
+        resetButton(generateBtn);
         console.error(error);
-        output.textContent = "Server error. Check backend terminal.";
-      }
+        alert("Server error. Check backend terminal.");
+     }
     }
 
-    function copyTailoredText() {
-      const text = document.getElementById("tailoredOutput").innerText;
-
-      navigator.clipboard.writeText(text)
-        .then(() => {
-          alert("Tailored resume copied.");
-        })
-        .catch(() => {
-          alert("Copy failed.");
-        });
+    function renderResumePreview(data) {
+      const resume = data.resume || {};
+      document.getElementById("scoreSummary").style.display = "block";
+      document.getElementById("resumePreview").style.display = "block";
+      document.getElementById("resumeActions").style.display = "block";
+      document.getElementById("atsBefore").textContent = data.atsBefore || latestAnalysis?.atsMatchScore || "--";
+      document.getElementById("atsAfter").textContent = data.atsAfter || "--";
+      document.getElementById("skillsAdded").textContent = (data.skillsAdded || []).join(", ") || "None";
+      document.getElementById("keywordsAdded").textContent = (data.keywordsAdded || []).join(", ") || "None";
+      document.getElementById("rpName").textContent = resume.name || "";
+      document.getElementById("rpTitle").textContent = resume.title || "";
+      document.getElementById("rpContact").textContent = [resume.location, resume.phone, resume.email, resume.linkedin].filter(Boolean).join(" | ");
+      document.getElementById("rpSummary").textContent = resume.summary || "";
+      toggleSection("summarySection", resume.summary);
+      renderSkills(resume.skills || {});
+      renderExperience(resume.experience || []);
+      renderProjects(resume.projects || []);
+      renderEducation(resume.education || []);
+      renderCertifications(resume.certifications || []);
     }
 
-    function downloadTailoredPDF() {
-      const report = document.getElementById("tailoredOutput").innerText;
-      const win = window.open("", "_blank");
+    function renderSkills(skills) {
+      const html = Object.keys(skills).map(category => {
+        const list = skills[category] || [];
+        if (!list.length) return "";
+        return `<p><strong>${escapeHTML(category)}:</strong> ${list.map(escapeHTML).join(", ")}</p>`;
+      }).join("");
+      document.getElementById("rpSkills").innerHTML = html;
+      toggleSection("skillsSection", html);
+    }
 
-      win.document.write(`
-        <html>
-        <head>
-          <title>Tailored Resume</title>
-          <style>
-            body {
-              font-family: Arial, sans-serif;
-              padding: 40px;
-              line-height: 1.6;
-              color: #111827;
-            }
+    function renderExperience(experience) {
+      const html = experience.map(exp => `<div><p class="role-title">${escapeHTML(exp.role || "")} | ${escapeHTML(exp.company || "")}</p><p class="small-muted">${escapeHTML(exp.dates || "")}</p><ul>${(exp.bullets || []).map(b => `<li>${escapeHTML(b)}</li>`).join("")}</ul></div>`).join("");
+      document.getElementById("rpExperience").innerHTML = html;
+      toggleSection("experienceSection", html);
+    }
 
-            h1 {
-              color: #2563eb;
-            }
+    function renderProjects(projects) {
+      const html = projects.map(project => `<div><p class="role-title">${escapeHTML(project.name || "")}</p><p class="small-muted">${escapeHTML(project.dates || "")}</p><ul>${(project.bullets || []).map(b => `<li>${escapeHTML(b)}</li>`).join("")}</ul></div>`).join("");
+      document.getElementById("rpProjects").innerHTML = html;
+      toggleSection("projectsSection", html);
+    }
 
-            pre {
-              white-space: pre-wrap;
-              font-family: Arial, sans-serif;
-            }
-          </style>
-        </head>
+    function renderEducation(education) {
+      const html = education.map(edu => `<p><strong>${escapeHTML(edu.school || "")}</strong> | ${escapeHTML(edu.degree || "")} <span class="small-muted">${escapeHTML(edu.dates || "")}</span></p>`).join("");
+      document.getElementById("rpEducation").innerHTML = html;
+      toggleSection("educationSection", html);
+    }
 
-        <body>
-          <h1>JobPilot AI - Tailored Resume</h1>
-          <hr>
-          <pre>${report}</pre>
-        </body>
-        </html>
-      `);
+    function renderCertifications(certifications) {
+      const html = `<ul>${(certifications || []).map(cert => `<li>${escapeHTML(cert)}</li>`).join("")}</ul>`;
+      document.getElementById("rpCertifications").innerHTML = html;
+      toggleSection("certificationsSection", certifications && certifications.length);
+    }
 
-      win.document.close();
-      win.print();
+    function toggleSection(id, value) { document.getElementById(id).style.display = value ? "block" : "none"; }
+    function getResumeText() { return document.getElementById("resumePreview").innerText; }
+    function copyResumeText() { navigator.clipboard.writeText(getResumeText()).then(() => alert("Resume copied.")).catch(() => alert("Copy failed.")); }
+
+    async function downloadResumeOnlyPDF() {
+      const resume = document.getElementById("resumePreview");
+      if (!latestResume) { alert("Please generate resume first."); return; }
+      const oldClassName = resume.className;
+      resume.classList.add("pdf-mode");
+      await new Promise(resolve => setTimeout(resolve, 300));
+      const options = { margin: 0, filename: "JobPilot-AI-Tailored-Resume.pdf", image: { type: "jpeg", quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: "#ffffff" }, jsPDF: { unit: "in", format: "letter", orientation: "portrait" }, pagebreak: { mode: ["css", "legacy"], avoid: [".resume-section", ".resume-header"] } };
+      html2pdf().set(options).from(resume).save().then(() => { resume.className = oldClassName; }).catch(error => { console.error(error); resume.className = oldClassName; alert("PDF download failed."); });
+    }
+
+    function downloadATSReportPDF() {
+      const report = document.getElementById("scoreSummary");
+      const options = { margin: 0.5, filename: "JobPilot-AI-ATS-Report.pdf", image: { type: "jpeg", quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" }, jsPDF: { unit: "in", format: "letter", orientation: "portrait" } };
+      html2pdf().set(options).from(report).save();
+    }
+
+    function escapeHTML(value) {
+      return String(value || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
     }
   </script>
 </body>

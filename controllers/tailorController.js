@@ -66,9 +66,13 @@ ${jobDescription}
     const analysis = JSON.parse(cleanReply);
 
     res.json({
-      success: true,
-      analysis,
-    });
+  success: true,
+  analysis: {
+    ...analysis,
+    resumeText: pdfData.text,
+    jobDescription,
+  },
+});
   } catch (error) {
     console.error("Tailor Analyze Error:", error);
 
@@ -79,7 +83,7 @@ ${jobDescription}
   }
 };
 
-// Generate tailored resume using selected skills/keywords
+// Generate professional ATS-friendly resume JSON
 const generateTailoredResume = async (req, res) => {
   try {
     const { analysis, selectedSkills, selectedKeywords } = req.body;
@@ -92,24 +96,82 @@ const generateTailoredResume = async (req, res) => {
     }
 
     const prompt = `
-You are an expert resume writer.
+You are an expert ATS resume writer.
 
-Create a tailored resume improvement draft using only the selected skills and selected keywords.
+Create a complete, submission-ready, ATS-friendly resume using the selected skills and selected keywords.
 
-Rules:
+Return ONLY valid JSON. Do not include markdown. Do not include explanation.
+
+Important rules:
 - Do not invent fake job experience.
-- Do not claim certifications or tools the user never used.
-- Only add selected skills and keywords naturally.
-- Rewrite professionally for ATS.
-- Keep the resume truthful.
-- Make the language strong, clear, and job-specific.
+- Do not claim certifications the user does not have.
+- Do not add tools as real experience unless they are reasonable from the original analysis.
+- Keep the resume truthful and professional.
+- Convert the output into a real resume structure, not plain advice.
+- Use strong ATS-friendly bullet points.
+- Include measurable impact where reasonable, but do not fabricate numbers.
+- The final resume must look ready to submit to employers.
 
-Include these sections:
+Use this exact JSON format:
 
-1. Updated Professional Summary
-2. Updated Skills Section
-3. Updated Experience Bullet Points
-4. Final Resume Tailoring Recommendations
+{
+  "atsBefore": 78,
+  "atsAfter": 92,
+  "skillsAdded": ["Skill 1", "Skill 2"],
+  "keywordsAdded": ["Keyword 1", "Keyword 2"],
+  "changesMade": [
+    "Updated professional summary",
+    "Added selected keywords to skills section",
+    "Improved experience bullet points"
+  ],
+  "resume": {
+    "name": "Candidate Name",
+    "title": "Target Job Title",
+    "location": "USA",
+    "phone": "",
+    "email": "",
+    "linkedin": "",
+    "summary": "Professional summary here",
+    "skills": {
+      "Operating Systems": [],
+      "Networking": [],
+      "Cloud & Infrastructure": [],
+      "Data Center Hardware": [],
+      "Monitoring & Incident Response": [],
+      "Tools & Processes": [],
+      "Safety & Compliance": []
+    },
+    "experience": [
+      {
+        "company": "Company Name",
+        "role": "Job Title",
+        "dates": "Dates",
+        "bullets": [
+          "Bullet 1",
+          "Bullet 2"
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "name": "Project Name",
+        "dates": "Dates",
+        "bullets": [
+          "Bullet 1",
+          "Bullet 2"
+        ]
+      }
+    ],
+    "education": [
+      {
+        "school": "School Name",
+        "degree": "Degree",
+        "dates": "Dates"
+      }
+    ],
+    "certifications": []
+  }
+}
 
 Selected Skills:
 ${JSON.stringify(selectedSkills || [])}
@@ -119,13 +181,20 @@ ${JSON.stringify(selectedKeywords || [])}
 
 Original Analysis:
 ${JSON.stringify(analysis)}
+Original Resume Text:
+${analysis.resumeText || ""}
+
+Job Description:
+${analysis.jobDescription || ""}
 `;
 
-    const tailoredResume = await chatWithAI(prompt);
+    const reply = await chatWithAI(prompt);
+    const cleanReply = reply.replace(/```json|```/g, "").trim();
+    const structuredResume = JSON.parse(cleanReply);
 
     res.json({
       success: true,
-      tailoredResume,
+      tailoredResume: structuredResume,
     });
   } catch (error) {
     console.error("Tailor Generate Error:", error);
