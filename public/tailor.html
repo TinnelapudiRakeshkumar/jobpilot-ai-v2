@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Resume Tailor | JobPilot AI</title>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #111827;
+      min-height: 100vh;
+      padding: 30px;
+    }
+
+    .container { max-width: 1100px; margin: auto; }
+
+    .nav { margin-bottom: 20px; }
+
+    .nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      margin-right: 20px;
+    }
+
+    .hero {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+    }
+
+    .hero h1 { font-size: 42px; margin-bottom: 10px; }
+
+    .hero p { color: #cbd5e1; font-size: 18px; }
+
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #334155;
+    }
+
+    input[type="file"] { margin-bottom: 20px; }
+
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 15px;
+      resize: vertical;
+      margin-bottom: 20px;
+    }
+
+    textarea:focus { outline: none; border-color: #2563eb; }
+
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 14px 22px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+      margin-right: 10px;
+      margin-top: 10px;
+    }
+
+    button:hover { background: #1d4ed8; }
+
+    .green { background: #16a34a; }
+    .green:hover { background: #15803d; }
+
+    .gray { background: #64748b; }
+    .gray:hover { background: #475569; }
+
+    .result-section { display: none; }
+
+    .score-box {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      padding: 25px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .mini-card {
+      background: #f8fafc;
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      margin-bottom: 15px;
+    }
+
+    .mini-card h3 {
+      color: #2563eb;
+      margin-bottom: 12px;
+    }
+
+    .item {
+      padding: 10px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .item:last-child { border-bottom: none; }
+
+    .item label {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-weight: normal;
+      cursor: pointer;
+    }
+
+    .importance {
+      font-size: 13px;
+      color: #64748b;
+      margin-left: 28px;
+    }
+
+    .output {
+      background: #f8fafc;
+      padding: 20px;
+      border-radius: 14px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      border: 1px solid #e5e7eb;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 15px; }
+      .hero h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="nav">
+      <a href="dashboard.html">← Dashboard</a>
+      <a href="index.html">Resume Analyzer</a>
+    </div>
+
+    <div class="hero">
+      <h1>✨ AI Resume Tailor</h1>
+      <p>Upload your resume, paste a job description, choose missing skills, and generate a tailored resume.</p>
+    </div>
+
+    <div class="card">
+      <h2>Step 1: Upload Resume</h2>
+      <br>
+
+      <label>Resume PDF</label>
+      <input type="file" id="resumeFile" accept="application/pdf" />
+
+      <label>Step 2: Paste Job Description</label>
+      <textarea id="jobDescription" placeholder="Paste the full job description here..."></textarea>
+
+      <button onclick="analyzeTailor()">Analyze Resume vs Job Description</button>
+    </div>
+
+    <div id="resultSection" class="card result-section">
+
+      <div class="score-box">
+        <h2 id="atsScore">ATS Match: --%</h2>
+        <p>Review the missing skills and keywords below. Select only what you genuinely want to add.</p>
+      </div>
+
+      <div class="grid">
+        <div class="mini-card">
+          <h3>✅ Existing Skills</h3>
+          <div id="existingSkills">No data yet.</div>
+        </div>
+
+        <div class="mini-card">
+          <h3>❌ Missing Skills</h3>
+          <div id="missingSkills">No data yet.</div>
+        </div>
+
+        <div class="mini-card">
+          <h3>🔑 Missing Keywords</h3>
+          <div id="missingKeywords">No data yet.</div>
+        </div>
+      </div>
+
+      <button class="gray" onclick="selectAllItems()">Select All</button>
+      <button class="gray" onclick="clearAllItems()">Clear All</button>
+      <button class="green" onclick="generateTailoredResume()">Generate Tailored Resume</button>
+
+      <div id="tailorActions" style="display:none;margin-top:20px;">
+        <button class="green" onclick="downloadTailoredPDF()">📄 Download PDF</button>
+        <button class="gray" onclick="copyTailoredText()">📋 Copy Text</button>
+      </div>
+
+      <div id="tailoredOutput" class="output" style="display:none;"></div>
+
+    </div>
+
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      alert("Please login first.");
+      window.location.href = "login.html";
+    }
+
+    let latestAnalysis = null;
+
+    async function analyzeTailor() {
+      const fileInput = document.getElementById("resumeFile");
+      const jobDescription = document.getElementById("jobDescription").value.trim();
+
+      if (!fileInput.files.length) {
+        alert("Please upload your resume PDF.");
+        return;
+      }
+
+      if (!jobDescription) {
+        alert("Please paste the job description.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("resume", fileInput.files[0]);
+      formData.append("jobDescription", jobDescription);
+
+      document.getElementById("resultSection").style.display = "block";
+      document.getElementById("tailorActions").style.display = "none";
+      document.getElementById("tailoredOutput").style.display = "none";
+
+      document.getElementById("atsScore").textContent = "Analyzing...";
+      document.getElementById("existingSkills").innerHTML = "Please wait...";
+      document.getElementById("missingSkills").innerHTML = "Please wait...";
+      document.getElementById("missingKeywords").innerHTML = "Please wait...";
+
+      try {
+        const response = await fetch("/resume/tailor/analyze", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + token
+          },
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (!data.success) {
+          alert(data.message || data.error || "Analysis failed.");
+          return;
+        }
+
+        latestAnalysis = data.analysis;
+        renderAnalysis(latestAnalysis);
+
+      } catch (error) {
+        console.error(error);
+        alert("Server error. Check backend terminal.");
+      }
+    }
+
+    function renderAnalysis(analysis) {
+      document.getElementById("atsScore").textContent =
+        `ATS Match: ${analysis.atsMatchScore || 0}%`;
+
+      document.getElementById("existingSkills").innerHTML =
+        (analysis.existingSkills || []).map(skill => `
+          <div class="item">✅ ${skill}</div>
+        `).join("") || "No existing skills found.";
+
+      document.getElementById("missingSkills").innerHTML =
+        (analysis.missingSkills || []).map(item => `
+          <div class="item">
+            <label>
+              <input type="checkbox" class="skill-check" value="${item.skill}">
+              <span>
+                <strong>${item.skill}</strong>
+                <div class="importance">
+                  Importance: ${item.importance || "Medium"} |
+                  Add to: ${(item.addTo || []).join(", ")}
+                </div>
+              </span>
+            </label>
+          </div>
+        `).join("") || "No missing skills found.";
+
+      document.getElementById("missingKeywords").innerHTML =
+        (analysis.missingKeywords || []).map(keyword => `
+          <div class="item">
+            <label>
+              <input type="checkbox" class="keyword-check" value="${keyword}">
+              <span>${keyword}</span>
+            </label>
+          </div>
+        `).join("") || "No missing keywords found.";
+    }
+
+    function selectAllItems() {
+      document.querySelectorAll("input[type='checkbox']").forEach(box => {
+        box.checked = true;
+      });
+    }
+
+    function clearAllItems() {
+      document.querySelectorAll("input[type='checkbox']").forEach(box => {
+        box.checked = false;
+      });
+    }
+
+    async function generateTailoredResume() {
+      if (!latestAnalysis) {
+        alert("Please analyze first.");
+        return;
+      }
+
+      const selectedSkills = Array.from(document.querySelectorAll(".skill-check:checked"))
+        .map(box => box.value);
+
+      const selectedKeywords = Array.from(document.querySelectorAll(".keyword-check:checked"))
+        .map(box => box.value);
+
+      const output = document.getElementById("tailoredOutput");
+
+      output.style.display = "block";
+      output.textContent = "Generating tailored resume...";
+
+      try {
+        const response = await fetch("/resume/tailor/generate", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token
+          },
+          body: JSON.stringify({
+            analysis: latestAnalysis,
+            selectedSkills,
+            selectedKeywords
+          })
+        });
+
+        const data = await response.json();
+
+        if (!data.success) {
+          output.textContent =
+            data.message || data.error || "Failed to generate tailored resume.";
+          return;
+        }
+
+        output.textContent = data.tailoredResume;
+        document.getElementById("tailorActions").style.display = "block";
+
+      } catch (error) {
+        console.error(error);
+        output.textContent = "Server error. Check backend terminal.";
+      }
+    }
+
+    function copyTailoredText() {
+      const text = document.getElementById("tailoredOutput").innerText;
+
+      navigator.clipboard.writeText(text)
+        .then(() => {
+          alert("Tailored resume copied.");
+        })
+        .catch(() => {
+          alert("Copy failed.");
+        });
+    }
+
+    function downloadTailoredPDF() {
+      const report = document.getElementById("tailoredOutput").innerText;
+      const win = window.open("", "_blank");
+
+      win.document.write(`
+        <html>
+        <head>
+          <title>Tailored Resume</title>
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              padding: 40px;
+              line-height: 1.6;
+              color: #111827;
+            }
+
+            h1 {
+              color: #2563eb;
+            }
+
+            pre {
+              white-space: pre-wrap;
+              font-family: Arial, sans-serif;
+            }
+          </style>
+        </head>
+
+        <body>
+          <h1>JobPilot AI - Tailored Resume</h1>
+          <hr>
+          <pre>${report}</pre>
+        </body>
+        </html>
+      `);
+
+      win.document.close();
+      win.print();
+    }
+  </script>
+</body>
+</html>

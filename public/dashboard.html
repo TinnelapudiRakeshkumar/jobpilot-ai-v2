@@ -64,15 +64,21 @@
       margin-bottom: 10px;
     }
 
-    .history-card {
+    .history-card,
+    .card,
+    .panel {
       background: white;
-      padding: 25px;
       border-radius: 16px;
-      margin-bottom: 30px;
       box-shadow: 0 8px 25px rgba(0,0,0,0.08);
     }
 
-    .history-card h3 {
+    .history-card {
+      padding: 25px;
+      margin-bottom: 30px;
+    }
+
+    .history-card h3,
+    .card h3 {
       color: #2563eb;
       margin-bottom: 18px;
     }
@@ -105,15 +111,7 @@
     }
 
     .card {
-      background: white;
-      border-radius: 16px;
       padding: 25px;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
-    }
-
-    .card h3 {
-      color: #2563eb;
-      margin-bottom: 10px;
     }
 
     .main-section {
@@ -123,10 +121,7 @@
     }
 
     .panel {
-      background: white;
-      border-radius: 16px;
       padding: 25px;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
     }
 
     .panel h3 {
@@ -143,6 +138,15 @@
       text-decoration: none;
       font-weight: bold;
       margin-top: 15px;
+      margin-right: 10px;
+    }
+
+    .button.green {
+      background: #16a34a;
+    }
+
+    .button.purple {
+      background: #7c3aed;
     }
 
     @media (max-width: 768px) {
@@ -154,22 +158,25 @@
         flex-direction: column;
         gap: 15px;
       }
+
+      .navbar a {
+        margin-left: 10px;
+      }
     }
   </style>
 </head>
 
 <body>
-
   <div class="navbar">
     <h1>🚀 JobPilot AI</h1>
     <div>
       <a href="index.html">Resume Analyzer</a>
+      <a href="tailor.html">AI Resume Tailor</a>
       <a href="#" class="logout" onclick="logout()">Logout</a>
     </div>
   </div>
 
   <div class="dashboard">
-
     <div class="welcome">
       <h2 id="welcome">Welcome back 👋</h2>
       <p>Your AI career dashboard is ready.</p>
@@ -177,7 +184,6 @@
 
     <div class="history-card">
       <h3>📄 Resume History</h3>
-
       <div class="history-item">
         <strong>No resume history yet</strong>
         <p>Your analyzed resumes will appear here after your first analysis.</p>
@@ -203,61 +209,58 @@
 
       <div class="card">
         <h3>Next Goal</h3>
-        <p>Analyze your first resume</p>
+        <p>Tailor your resume with a job description</p>
       </div>
     </div>
 
     <div class="main-section">
-
       <div class="panel">
-        <h3>Recent Resume Analyses</h3>
+        <h3>Career Tools</h3>
 
         <div class="history-item">
-          <strong>No resume analyzed yet</strong>
-          <p>Your latest ATS report will appear here after you analyze your first resume.</p>
-          <small>Waiting for first analysis...</small>
+          <strong>Choose a JobPilot AI tool</strong>
+          <p>Analyze your resume or tailor it for a specific job description.</p>
+          <small>Day 12: AI Resume Tailoring</small>
         </div>
 
-        <a class="button" href="index.html">Analyze New Resume</a>
+        <a class="button" href="index.html">📄 Analyze New Resume</a>
+        <a class="button green" href="tailor.html">✨ AI Resume Tailor</a>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="profilePanel">
         <h3>Profile Summary</h3>
         <p><strong>Name:</strong> User</p>
         <p><strong>Plan:</strong> Free</p>
         <p><strong>Role Goal:</strong> Not set yet</p>
         <p><strong>Status:</strong> Building career profile</p>
       </div>
-
     </div>
-
   </div>
 
   <script>
-  const token = localStorage.getItem("token");
-  const user = JSON.parse(localStorage.getItem("user"));
+    const token = localStorage.getItem("token");
+    const user = JSON.parse(localStorage.getItem("user"));
 
-  if (!token || !user) {
-    window.location.href = "login.html";
-  } else {
-    document.getElementById("welcome").textContent =
-      `Welcome back, ${user.name} 👋`;
+    if (!token || !user) {
+      window.location.href = "login.html";
+    } else {
+      document.getElementById("welcome").textContent =
+        `Welcome back, ${user.name} 👋`;
 
-    document.querySelector(".panel:nth-child(2)").innerHTML = `
-      <h3>Profile Summary</h3>
-      <p><strong>Name:</strong> ${user.name}</p>
-      <p><strong>Email:</strong> ${user.email}</p>
-      <p><strong>Plan:</strong> Free</p>
-      <p><strong>Status:</strong> Active</p>
-    `;
-  }
+      document.getElementById("profilePanel").innerHTML = `
+        <h3>Profile Summary</h3>
+        <p><strong>Name:</strong> ${user.name}</p>
+        <p><strong>Email:</strong> ${user.email}</p>
+        <p><strong>Plan:</strong> Free</p>
+        <p><strong>Status:</strong> Active</p>
+      `;
+    }
 
-  function logout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    window.location.href = "login.html";
-  }
-</script>
-
+    function logout() {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.href = "login.html";
+    }
+  </script>
 </body>
 </html>
